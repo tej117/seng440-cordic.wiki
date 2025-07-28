@@ -6,6 +6,7 @@ Many optimization tricks were attempted to improve on the baseline.
 
 Refer to the following links which discuss each optimization trick attempted and how it compared to BASELINE Benchmark:
 
+- [Registers](registers)
 - [Registers & No Branching](registers%20&%20no%20branching)
 
 _Note: The Baseline Code is given below._
