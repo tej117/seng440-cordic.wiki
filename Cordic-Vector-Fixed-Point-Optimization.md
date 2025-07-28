@@ -55,3 +55,14 @@ void cordic_v_fixed_point(int32_t *p_x, int32_t *p_y, int32_t *p_z)
     *p_z = z_temp;
 }
 ```
+
+# Assembly Analysis
+
+To get the assembly output, did the following command:
+`gcc -S -O0 -fverbose-asm -o cordic_v_fixed_point.s src/cordic_v_fixed_point.c -Iinclude -lm`
+
+- Branching instructions due to looping.
+- Branching instructions due to if-else block.
+- STR and LDR (storing and loading instructions), stack storage of temp variables.
+
+Overall, pretty optimized for all other instructions. 
