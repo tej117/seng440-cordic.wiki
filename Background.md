@@ -16,118 +16,76 @@ This motivates the use of the CORDIC algorithm, which provides a highly efficien
 
 ### What is CORDIC?
 
-**CORDIC** (COordinate Rotation DIgital Computer) is an iterative algorithm that computes trigonometric, hyperbolic, and other transcendental functions using only addition, subtraction, bit shifts, and table lookups. It avoids multiplication and division entirely.
+CORDIC (COordinate Rotation Digital Computer) is a powerful, iterative algorithm widely used for efficiently computing a variety of mathematical functions including trigonometric functions (such as sine and cosine), hyperbolic functions, exponentials, logarithms, and square roots. It was originally developed in the 1950s to perform complex mathematical operations using only simple arithmetic, making it especially useful for systems with limited computational resources like embedded processors and hardware accelerators.
 
-CORDIC performs a sequence of 2D vector rotations by known angles whose tangents are powers of two (i.e., `tan(θ) = 2⁻ⁱ`). This enables the rotations to be implemented using only bit shifts and additions/subtractions.
+At its core, CORDIC is based on the geometric concept of rotating a vector in a two-dimensional plane. The algorithm starts with an initial vector—typically at coordinates \((1,0)\)—and iteratively rotates this vector toward a target angle. Each rotation is performed by a small, predefined angle whose tangent is a negative or positive power of two (e.g., \(\arctan(2^{-i})\) for iteration \(i\)).
 
-Each iteration uses the following recurrence relations: <br>
-x[i+1] = x[i] - σ[i] · y[i] · 2⁻ⁱ <br>
-y[i+1] = y[i] + σ[i] · x[i] · 2⁻ⁱ <br>
-z[i+1] = z[i] - σ[i] · arctan(2⁻ⁱ) <br>
+Because the tangent values are powers of two, multiplications by these tangents can be replaced by simple bit-shift operations, which are far more efficient in digital hardware than general multiplication or division. Each iteration chooses the direction of rotation (clockwise or counterclockwise) based on whether the current accumulated angle is less than or greater than the target angle, reducing the angular error step by step.
 
+Mathematically, each iteration updates the vector coordinates \((x_i, y_i)\) and the cumulative rotation angle \(z_i\) as follows:
 
-- `σ[i]` is ±1, depending on the sign of the current angle error `z[i]`
-- `arctan(2⁻ⁱ)` values are precomputed and stored in a small lookup table
+\[
+\begin{cases}
+x_{i+1} = x_i - d_i \cdot y_i \cdot 2^{-i} \\
+y_{i+1} = y_i + d_i \cdot x_i \cdot 2^{-i} \\
+z_{i+1} = z_i - d_i \cdot \arctan(2^{-i})
+\end{cases}
+\]
 
----
+where \(d_i = \pm 1\) determines the rotation direction at each step.
 
-### Modes of Operation
+After a predefined number of iterations, the resulting vector coordinates approximate the rotated vector corresponding to the target angle. Specifically, the \(x\) and \(y\) values approximate \(\cos(\theta)\) and \(\sin(\theta)\), respectively, where \(\theta\) is the target angle. However, due to the nature of the micro-rotations, the vector length scales by a constant factor known as the **CORDIC gain**, which must be compensated for by multiplying the result by the inverse of this gain.
 
-CORDIC has two main modes, depending on the desired function:
+### Important Aspects to Know
 
-#### 1. Rotation Mode
+1. **Efficiency Without Multiplication or Division:**  
+   CORDIC’s primary advantage is eliminating the need for multiplication and division, which are computationally expensive on many hardware platforms. Instead, it uses only shifts, adds, and subtracts, which are faster and require less hardware complexity.
 
-- **Purpose**: Compute `sin(θ)` and `cos(θ)`
-- **Input**: Target angle `z₀`, and vector `[1, 0]`
-- **Output**: Scaled sine and cosine values
+2. **Fixed-Angle Lookup Table:**  
+   The angles used for micro-rotations are fixed and stored in a small lookup table of \(\arctan(2^{-i})\) values. This small memory footprint is another advantage in embedded or resource-constrained systems.
 
-After `n` iterations, the output vector is: <br>
+3. **Iterative Approximation:**  
+   The algorithm improves accuracy incrementally, with each iteration refining the approximation. More iterations mean higher precision but also longer computation time.
 
-x ≈ K · cos(z₀) <br>
-y ≈ K · sin(z₀) <br>
+4. **CORDIC Gain Correction:**  
+   Each micro-rotation slightly scales the vector, and after all iterations, the total gain accumulates to a constant value \(K\). This gain is well-known and can be precomputed. To obtain correct trigonometric values, the final vector must be scaled by the inverse of this gain.
 
-where `K` is a constant gain factor: <br> 
-K = ∏₀ⁿ⁻¹ 1 / √(1 + 2⁻²ⁱ) ≈ 0.607252935 <br>
+5. **Flexibility:**  
+   Besides trigonometric functions, CORDIC can be adapted to compute hyperbolic functions, exponentials, logarithms, and square roots with modifications in the rotation rules and initialization.
 
+### Potential Challenges and Dangers
 
-To get true values of sine and cosine, the result must be scaled by `1/K ≈ 1.647`.
+1. **Range Restrictions and Angle Wrapping:**  
+   The basic CORDIC rotation mode naturally computes angles only within a limited range (usually \(-90^\circ\) to \(90^\circ\) or \(-\pi/2\) to \(\pi/2\)). Input angles outside this range must be preprocessed (e.g., by using angle normalization or symmetry properties of trig functions) to bring them into the valid range, or postprocessed to reconstruct the correct result. Failure to handle this properly leads to incorrect outputs.
 
-#### 2. Vectoring Mode
+2. **Precision vs. Performance Trade-off:**  
+   The accuracy of CORDIC depends on the number of iterations performed. Too few iterations yield low precision; too many increase computation time and power consumption. Selecting the optimal number of iterations depends on application requirements.
 
-- **Purpose**: Compute `arctangent(y/x)` and vector magnitude
-- **Input**: Arbitrary vector `[x₀, y₀]`
-- **Output**: Scaled magnitude `K·√(x² + y²)` and angle `arctan(y/x)`
+3. **Scaling Factor (CORDIC Gain):**  
+   Neglecting to correct for the CORDIC gain results in outputs that are scaled versions of the true values, which can cause significant errors in downstream calculations.
 
-The vector is rotated toward the x-axis until the y component is minimized (approaches 0). The cumulative rotation angle gives `arctan(y/x)`.
+4. **Fixed-Point Arithmetic Considerations:**  
+   Implementations on fixed-point hardware must carefully manage bit-widths to avoid overflow or underflow. Incorrect scaling or insufficient precision can introduce rounding errors or limit accuracy.
 
----
+5. **Latency and Throughput:**  
+   Although CORDIC avoids multiplications, the iterative nature means computations take multiple clock cycles, which may be slower than parallel multiplier-based methods if those are available.
 
-### Angle Lookup Table
+6. **Complexity of Implementing Non-Trigonometric Functions:**  
+   While CORDIC is versatile, adapting it to non-trigonometric functions like logarithms or exponentials requires algorithmic adjustments and more complex control logic.
 
-CORDIC uses a fixed lookup table of `arctan(2⁻ⁱ)` values. Example entries (in degrees): <br>
+### Limitations
 
-i = 0 → 45.000° <br>
-i = 1 → 26.565° <br>
-i = 2 → 14.036° <br>
-i = 3 → 7.125°. <br>
-... <br>
-i = 14 → ~0.06°. <br>
+- **Limited Range Without Preprocessing:**  
+  Direct CORDIC implementations cannot handle arbitrary input angles without additional logic.
 
+- **Iterative Process Can Be Slower for High Precision:**  
+  Achieving very high precision requires many iterations, which may not be suitable for high-speed applications.
 
-These values are used in `z[i+1] = z[i] - σ[i] · θ[i]`, and only need to be computed once.
+- **Not Optimal for Platforms with Fast Multipliers:**  
+  On modern processors with efficient hardware multipliers, CORDIC might be less efficient compared to direct floating-point operations.
 
----
+- **Scaling Correction Overhead:**  
+  Applying the gain correction requires either an additional multiplication step or a pre-scaling, somewhat offsetting the multiplication avoidance advantage.
 
-### Numerical Properties
-
-- **Precision**: Each iteration adds ~1 bit of accuracy. 12 iterations → ~12-bit accuracy.
-- **Gain**: Final output is scaled by a known gain `K`. Correction required.
-- **Bit Width Considerations**:  
-  If inputs like `[1, 1]` are rotated, the magnitude becomes:
-  
-√2 × 1/K ≈ 1.414 × 1.647 ≈ 2.33 <br>
-
-
-This means at least **2 integer bits** are required in fixed-point representation. If using **Q0.9** for inputs, intermediate values should use **Q2.13**.
-
-- **Convergence Range**:
-- **Rotation mode**: Angles in `[-π/2, π/2]`
-- **Vectoring mode**: Requires `x ≥ 0`
-
----
-
-### Key Implementation Considerations
-
-#### What is Important to Know
-
-- **Gain Correction is Mandatory**: Final result must be scaled by `1/K ≈ 1.647` to get accurate trigonometric values.
-- **Use Enough Iterations**: ~1 bit of precision per iteration. Choose based on target accuracy.
-- **Watch Bit Widths**: Plan bit widths to avoid overflow—Q2.13 is common for 16-bit fixed-point systems.
-- **Two Modes with Specific Use Cases**:
-- Rotation mode → for `sin(θ)` and `cos(θ)`
-- Vectoring mode → for `arctan()` and vector magnitude
-- **Lookup Table is Essential**: Only 15–16 entries needed for most applications.
-
----
-
-#### Dangers and Pitfalls
-
-- **Forgetting to Apply Gain Correction** → Inaccurate output
-- **Fixed-point Overflow** → Especially if input range isn't scaled down or intermediate values don't allow for growth
-- **Limited Angle Support in Rotation Mode** → Only accurate for ±90°
-- **Undefined Output for Zero Vector** → Must handle `[x=0, y=0]` separately
-- **Low Iteration Count = Poor Accuracy** → Especially for small angle approximations
-- **Branching Inside Loops** → Can lead to performance hits due to pipeline stalls in software (e.g., use `CSEL` in ARM assembly)
-
----
-
-#### Limitations
-
-- **Scaling Step Reintroduces Multiplication**: Some implementations still need a multiply at the end.
-- **Not Ideal for Angles Outside ±π/2**: Needs preprocessing for quadrant correction.
-- **More Iterations = More Latency**: Particularly on microcontrollers without loop unrolling or pipelining.
-- **Instruction Cache and Register Pressure**: Fully unrolling loops or storing many intermediate values may increase memory usage or slow performance.
-
----
-
-
+- **Implementation Complexity for Some Functions:**  
+  Functions beyond basic trigonometry often require more complicated algorithmic modifications.
