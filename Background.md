@@ -24,17 +24,15 @@ Because the tangent values are powers of two, multiplications by these tangents 
 
 Mathematically, each iteration updates the vector coordinates \((x_i, y_i)\) and the cumulative rotation angle \(z_i\) as follows:
 
-\[
-\begin{cases}
-x_{i+1} = x_i - d_i \cdot y_i \cdot 2^{-i} \\
-y_{i+1} = y_i + d_i \cdot x_i \cdot 2^{-i} \\
-z_{i+1} = z_i - d_i \cdot \arctan(2^{-i})
-\end{cases}
-\]
+x_{i+1} = x_i - d_i . y_i . 2^{-i} <br>
+y_{i+1} = y_i + d_i . x_i . 2^{-i} <br>
+z_{i+1} = z_i - d_i . arctan(2^{-i}) <br>
 
-where \(d_i = \pm 1\) determines the rotation direction at each step.
+where (d_i = +- 1) determines the rotation direction at each step.
 
-After a predefined number of iterations, the resulting vector coordinates approximate the rotated vector corresponding to the target angle. Specifically, the \(x\) and \(y\) values approximate \(\cos(\theta)\) and \(\sin(\theta)\), respectively, where \(\theta\) is the target angle. However, due to the nature of the micro-rotations, the vector length scales by a constant factor known as the **CORDIC gain**, which must be compensated for by multiplying the result by the inverse of this gain.
+After a predefined number of iterations, the resulting vector coordinates approximate the rotated vector corresponding to the target angle. Specifically, the (x) and (y) values approximate (cos(theta)) and (sin(theta)), respectively, where (theta) is the target angle. However, due to the nature of the micro-rotations, the vector length scales by a constant factor known as the **CORDIC gain**, which must be compensated for by multiplying the result by the inverse of this gain.
+
+An important aspect of CORDIC is that it operates in different modes, each tailored to specific types of computations. In rotation mode, the algorithm starts with an initial vector (commonly (1,0)) and rotates it toward a given target angle. This mode is primarily used to calculate sine and cosine values of an angle. Conversely, vectoring mode takes an arbitrary input vector and rotates it toward the x-axis, effectively calculating the vector's magnitude and phase angle. This mode is useful for applications such as polar-to-Cartesian conversion and magnitude-phase detection.
 
 ### Important Aspects to Know
 
