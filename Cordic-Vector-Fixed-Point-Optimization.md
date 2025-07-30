@@ -1,16 +1,31 @@
 # Workflow for Benchmarking
 
-To benchmark different optimization strategies, I did the following things:
-- In the Makefile, I can build the benchmark code in one of two ways:
-    - Compiled Benchmark using default C compiler optimization (-O2)
-    - Compiled Benchmark using no C compiler optimization (-O0)
+To evaluate different optimization strategies for our fixed-point CORDIC implementation, this was the process:
 
-The overall workflow was this:
-1. Apply some optimization to code
-2. Compile benchmark on Raspberry Pi 4b using no optimization
-3. Check performance of code
-4. Compare with previous benchmarking results and with optimization version of benchmark
-5. Analyze and adjust 
+## Benchmarking Options in the Makefile
+
+The Makefile allows building the benchmarking code in two ways:
+
+- **Optimized Benchmark**: Uses the default C compiler optimization level (`-O2`)
+- **Unoptimized Benchmark**: Uses no compiler optimization (`-O0`), useful for analyzing raw code performance and instruction behavior
+
+## Workflow Steps
+
+1. **Apply a Code Optimization**  
+   Modify `cordic_v_fixed_point.c` to improve performance (e.g., reduce branching, minimize memory access, use arithmetic tricks, etc.)
+
+2. **Compile Benchmark (Unoptimized)**  
+   Use `-O0` when building the benchmark to observe the *raw performance* of the updated code, without compiler help.
+
+3. **Run Benchmark on Raspberry Pi 4B**  
+   Execute the benchmark binary and collect performance data from `cordic_benchmark_results.csv`.
+
+4. **Compare Results**  
+   - Compare the runtime of your modified version against the previous baseline  
+   - Also compare the optimized vs unoptimized builds to understand how much the compiler is helping
+
+5. **Analyze and Adjust**  
+   Use the performance data and optionally view the assembly output (`gcc -S -fverbose-asm`) to understand where bottlenecks or inefficiencies lie. Then iterate.
 
 # Optimization Tricks Attempted
 
