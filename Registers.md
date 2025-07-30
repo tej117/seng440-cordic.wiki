@@ -13,7 +13,7 @@ This resulted in few instructions and removed the str and ldr instructions.
 
 ## Results of Changes
 
-Compared to baseline benchmark, the performance was relativly the same, with it being:
+Compared to baseline benchmark, the performance was:
 - **0.000250 ms**
 
 Despite the use of registers, the performance remained largely unchanged. This is likely because:
