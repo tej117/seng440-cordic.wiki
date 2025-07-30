@@ -37,6 +37,7 @@ Refer to the following links which discuss each optimization trick attempted and
 
 - [Registers](registers)
 - [Registers & No Branching](registers%20&%20no%20branching)
+- [Graft](graft)
 
 _Note: The Baseline Code is given below._
 
