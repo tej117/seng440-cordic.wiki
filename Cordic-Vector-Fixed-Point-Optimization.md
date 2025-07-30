@@ -1,3 +1,17 @@
+# Workflow for Benchmarking
+
+To benchmark different optimization strategies, I did the following things:
+- In the Makefile, I can build the benchmark code in one of two ways:
+    - Compiled Benchmark using default C compiler optimization (-O2)
+    - Compiled Benchmark using no C compiler optimization (-O0)
+
+The overall workflow was this:
+1. Apply some optimization to code
+2. Compile benchmark on Raspberry Pi 4b using no optimization
+3. Check performance of code
+4. Compare with previous benchmarking results and with optimization version of benchmark
+5. Analyze and adjust 
+
 # Optimization Tricks Attempted
 
 Many optimization tricks were attempted to improve on the baseline. 
