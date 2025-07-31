@@ -40,6 +40,7 @@ Refer to the following links which discuss each optimization trick attempted and
 - [Graft](graft)
 - [Partial Unrolling](partial-unrolling)
 - [Software Pipelining](software-pipelining)
+- [Software Pipelining Decrement](software-pipelining-decrement)
 
 ## Curious Observations
 
