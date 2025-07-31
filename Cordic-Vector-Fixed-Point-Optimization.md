@@ -39,6 +39,7 @@ Refer to the following links which discuss each optimization trick attempted and
 - [Registers & No Branching](registers%20&%20no%20branching)
 - [Graft](graft)
 - [Partial Unrolling](partial-unrolling)
+- [Software Pipelining](software-pipelining)
 
 ## Curious Observations
 
