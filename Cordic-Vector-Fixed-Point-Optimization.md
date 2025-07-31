@@ -40,6 +40,24 @@ Refer to the following links which discuss each optimization trick attempted and
 - [Graft](graft)
 - [Partial Unrolling](partial-unrolling)
 
+## Curious Observations
+
+### Registers
+
+The Armv8-a has **31 general purpose registers**. But not all are freely available in user code. Many are reserved for function calls, return values or stack/frame pointers.
+
+In practice, the compiler uses registers not only for declared variables but also for:
+- Loop counters and branch logic
+- Intermediate computation results
+- Constant values or table lookups
+- Stack management
+
+This means that even small function can experience register pressure, leading to spilling, such that variables get temporarily saved in stack.
+
+So while using registers is generally faster than stack access (less instructions), it's not always possible to keep all temporary values in registers.
+
+---
+
 _Note: The Baseline Code is given below._
 
 # Baseline Code
