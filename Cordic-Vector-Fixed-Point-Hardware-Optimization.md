@@ -23,3 +23,9 @@ The arm architecture on the raspberry pi 4 b (ARMv8-a) does not allow for microc
 A simulation in C code will be written to attempt a horizontal firmware two issue slot. Refer to [BLANK] for more information.
 
 ## Custom Hardware (VHDL/Verilog)
+
+**What is VHDL/Verilog?**
+- For designing FPGA design, you can choose one of two languages (Verilog or VHDL). For this project, VHDL was chosen.
+
+To view the design process, refer to the following links:
+- [CORDIC ROM Module](cordic-rom-module)
