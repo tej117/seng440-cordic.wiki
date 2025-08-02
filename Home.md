@@ -5,6 +5,6 @@ The links below document the important coding decisions of the project and how t
 - [Fixed Point Scaling](fixed-point-scaling)
 - [CORDIC Benchmark](cordic-benchmark)
 
-The link below discusses the process of trying different optimization strategies compared to baseline!
+The link below discusses the process of trying different optimization strategies!
 
-- [CORDIC Vector Fixed Point Optimization](cordic-vector-fixed-point-optimization)
+- [CORDIC Vector Fixed Point Software Optimization](cordic-vector-fixed-point-software-optimization)
