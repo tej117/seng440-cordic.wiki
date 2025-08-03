@@ -29,3 +29,29 @@ A simulation in C code will be written to attempt a horizontal firmware two issu
 
 To view the design process, refer to the following links:
 - [CORDIC ROM Module](cordic-rom-module)
+
+### How to Run VHDL Simulation
+
+Go into `src/vhdl_files` and perform the following commands:
+```
+ghdl -a *.vhd
+ghdl -e cordic_tb
+ghdl -r cordic_tb --vcd=cordic.vcd
+```
+
+The output should be:
+
+```
+cordic_tb.vhd:103:9:@205ns:(report note): CORDIC Vectoring Completed.
+cordic_tb.vhd:104:9:@205ns:(report note): Inputs: 
+cordic_tb.vhd:105:9:@205ns:(report note): x_i_init = 6963
+cordic_tb.vhd:106:9:@205ns:(report note): y_i_init = 6225
+cordic_tb.vhd:107:9:@205ns:(report note): z_i_init = 0
+cordic_tb.vhd:109:9:@205ns:(report note): Outputs:
+cordic_tb.vhd:110:9:@205ns:(report note): x_o = 15380
+cordic_tb.vhd:111:9:@205ns:(report note): y_o = 2
+cordic_tb.vhd:112:9:@205ns:(report note): z_o = 5921
+cordic_tb.vhd:114:9:@205ns:(report note): Modulus:
+cordic_tb.vhd:115:9:@205ns:(report note): Input vector modulus (float) = 1.1401262237915324
+cordic_tb.vhd:116:9:@205ns:(report note): Output vector modulus (float) = 1.8774414221239026
+```
